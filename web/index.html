@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Proofpress</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="album.js" defer></script>
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 3.3 12.4A5.95 5.95 0 0 1 11.7 4l.3.3.3-.3a5.95 5.95 0 0 1 8.4 8.4Z"/>
+    </symbol>
+    <symbol id="bubble" viewBox="0 0 24 24">
+      <path d="M3.5 3h17A1.5 1.5 0 0 1 22 4.5v12a1.5 1.5 0 0 1-1.5 1.5H7l-5 4V4.5A1.5 1.5 0 0 1 3.5 3Z"/>
+    </symbol>
+    <symbol id="printer" viewBox="0 0 24 24">
+      <path d="M5 7V2h14v5M5 18H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2M5 14h14v8H5zm13-4h1M8 18h8"/>
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24">
+      <path d="M12 2v14m-6-6 6 6 6-6M2 16v5h20v-5"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></symbol>
+    <symbol id="columns" viewBox="0 0 38 16">
+      <path fill="currentColor" stroke="none" d="M0 0h11v16H0zm13.5 0h11v16h-11zM27 0h11v16H27z"/>
+    </symbol>
+    <symbol id="tiles" viewBox="0 0 28 28">
+      <path d="M1 1h11v11H1zm15 0h11v11H16zM1 16h11v11H1zm15 0h11v11H16z"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="mark.svg" alt="" width="39" height="39">Proofpress</div>
+      <button id="print" aria-label="Print sheet" title="Print sheet">
+        <svg aria-hidden="true"><use href="#printer"/></svg><span>Print sheet</span>
+      </button>
+      <button class="primary" id="export" aria-label="Export choices">
+        <svg aria-hidden="true"><use href="#download"/></svg><span>Export <span class="long">choices</span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript>Turn on JavaScript to review these photos offline.</noscript>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="mono" id="series"></p>
+        <h1 id="title"></h1>
+      </div>
+      <button class="outline" id="help" aria-label="Help"><span aria-hidden="true">?</span>Help</button>
+    </section>
+
+    <div class="tools">
+      <div role="group" aria-label="Filter proofs">
+        <button id="all" class="tab" aria-pressed="true"><span>All photos</span> <span id="total"></span></button>
+        <button id="picks" class="tab" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#heart"/></svg><span>Selected</span> <span id="count"></span>
+        </button>
+      </div>
+      <div class="density" role="group" aria-label="Grid layout">
+        <button id="large" aria-pressed="true" aria-label="Large thumbnails" title="Large thumbnails">
+          <svg aria-hidden="true"><use href="#columns"/></svg>
+        </button>
+        <button id="small" aria-pressed="false" aria-label="Small thumbnails" title="Small thumbnails">
+          <svg aria-hidden="true"><use href="#tiles"/></svg>
+        </button>
+      </div>
+    </div>
+    <p id="storage" role="alert" hidden>Browser storage is unavailable. Export choices before leaving this page.</p>
+    <div id="empty" hidden>
+      <h2>No selections yet</h2>
+      <p>Use the heart under a photo to add it here.</p>
+      <button id="show-all" class="primary">Show all photos</button>
+    </div>
+    <ul id="grid" aria-label="Photo proofs"></ul>
+    <p class="visually-hidden" id="status" role="status"></p>
+  </main>
+
+  <template id="photo">
+    <li>
+      <button class="open"><img loading="lazy" alt=""></button>
+      <div class="caption">
+        <span class="mono number"></span>
+        <button class="comment"><svg aria-hidden="true"><use href="#bubble"/></svg></button>
+        <button class="pick"><svg aria-hidden="true"><use href="#heart"/></svg></button>
+      </div>
+      <p class="printed-note"></p>
+    </li>
+  </template>
+
+  <dialog id="viewer" aria-labelledby="view-title">
+    <div class="viewer-top">
+      <h2 class="mono" id="view-title" aria-live="polite"></h2>
+      <button id="prev" title="Previous photo" aria-label="Previous photo"><svg aria-hidden="true"><use href="#back"/></svg></button>
+      <button id="next" title="Next photo" aria-label="Next photo"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+      <button data-close title="Close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <img id="preview" alt="">
+    <div class="review">
+      <label for="note">Note for the photographer</label>
+      <button id="choose" class="outline"><svg aria-hidden="true"><use href="#heart"/></svg><span>Select</span></button>
+      <textarea id="note" rows="2" maxlength="600" placeholder="Add a note…"></textarea>
+      <span class="muted" id="saved"></span><span class="mono" id="length"></span>
+    </div>
+  </dialog>
+
+  <dialog id="transfer" class="panel" aria-labelledby="export-heading">
+    <button data-close aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="export-heading">Export choices</h2>
+    <p id="summary"></p>
+    <p id="instructions">Send the JSON file to the photographer. It includes every selection and note, even notes on unselected photos.</p>
+    <button id="json" class="primary">Download JSON</button>
+    <button id="csv" class="outline">Download CSV</button>
+    <p class="muted">CSV is for spreadsheets. Only JSON can be restored here. Photos stay in the gallery.</p>
+    <p id="download-status" role="status"></p>
+  </dialog>
+
+  <dialog id="guide" class="panel" aria-labelledby="guide-heading">
+    <button data-close aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="guide-heading">Reviewing proofs</h2>
+    <p id="credit" class="muted"></p>
+    <p>Use the heart to select a photo. Open the image to see the full frame or use the speech bubble to leave a note. A note alone does not select a photo.</p>
+    <p>In the viewer, use the left and right arrow keys to browse, <kbd>S</kbd> to select and <kbd>Esc</kbd> to close. Shortcuts pause while you type.</p>
+    <p><strong>Print sheet</strong> prints the current filter with notes. Turn off browser headers and footers to omit the local path.</p>
+    <p><strong>Export choices</strong> saves a file for the photographer. Nothing is sent automatically. Choices stay in this browser when storage is available. Keep a JSON backup before closing.</p>
+    <div class="restore">
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button class="outline" id="load">Load JSON</button>
+      <button id="clear">Clear choices</button>
+      <p role="status" id="message"></p>
+      <div id="confirm" hidden>
+        <button class="primary" id="apply">Replace choices</button>
+        <button id="cancel">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

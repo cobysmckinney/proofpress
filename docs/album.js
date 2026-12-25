@@ -1,0 +1,1 @@
+const album = {"gallery":"b6a87e6a81b4c38565ffc8dbfd921638","count":12,"title":"Still Forms","series":"Ceramics / Studio series","credit":"This Proofpress demo features twelve original AI-generated still lifes. No client photos are included."};

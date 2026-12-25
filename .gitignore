@@ -1,0 +1,19 @@
+/target
+/.idea
+/.vscode
+.DS_Store
+Thumbs.db
+/album
+/results
+/node_modules
+/playwright-report
+/test-results
+
+# Local work and client returns must stay out of Git.
+/photos
+originals.json
+review.json
+proofpress-*.json
+proofpress-*.csv
+selected/
+gallery/
